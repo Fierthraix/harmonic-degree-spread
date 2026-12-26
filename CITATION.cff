@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Cite the research note and AI-generated formalization by release version."
+title: "Degree spread and the harmonic index of a graph"
+authors:
+  - name: "Fierthraix"
+    website: "https://github.com/Fierthraix"
+version: "1.0.0"
+date-released: 2026-12-26
+license: MIT
+repository-code: "https://github.com/Fierthraix/harmonic-degree-spread"
+url: "https://github.com/Fierthraix/harmonic-degree-spread/releases/tag/v1.0.0"
+keywords:
+  - graph theory
+  - matchings
+  - harmonic index
+  - Lean 4

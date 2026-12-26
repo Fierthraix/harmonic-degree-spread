@@ -1,0 +1,162 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.94in,top=0.96in,bottom=0.98in,headheight=16pt,headsep=21pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,fancyhdr,tikz,microtype}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\hypersetup{pdftitle={Degree spread and the harmonic index of a graph},pdfauthor={@Fierthraix with OpenAI Codex}}
+\definecolor{ink}{HTML}{152F40}
+\definecolor{ocean}{HTML}{006E6C}
+\definecolor{ice}{HTML}{E6F5F1}
+\definecolor{warm}{HTML}{B54324}
+\color{ink}
+\setlength\parindent{0pt}
+\setlength\parskip{4.8pt}
+\renewcommand{\baselinestretch}{1.02}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ocean}\textbf{GRAPH THEORY}\quad / \quad Research note}
+\fancyhead[R]{\sffamily\small The harmonic index}
+\fancyfoot[L]{\sffamily\footnotesize @Fierthraix\quad / \quad Prepared with OpenAI Codex\quad / \quad v1.0.0}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\newcommand\callout[1]{\par\begingroup\setlength{\fboxsep}{11pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\begin{document}
+\raggedbottom
+\emergencystretch=1.8em
+\widowpenalty=9000
+\clubpenalty=9000
+{\sffamily\bfseries\fontsize{24}{29}\selectfont Degree spread and the\\harmonic index of a graph\par}
+\vspace{6pt}
+
+\section*{A sharp leading constant}
+
+A matching is a collection of edges with no shared endpoints. It is maximal if no edge can be added. In a finite connected simple undirected graph $G$ on at least two vertices, let $\mu^*$ be the smallest size of a maximal matching and $\nu$ the largest size of any matching. Let $d_v$ count the edges incident to $v$. Write
+\[
+\delta=\min_v d_v,\quad \Delta=\max_v d_v,\quad D=\Delta-\delta,\qquad
+H=\sum_{\{v,w\}\in E(G)}\frac{2}{d_v+d_w}.
+\]
+
+\href{https://arxiv.org/pdf/2606.15761v3\#page=9}{Gupta, Section 7} asks which measure of degree disparity controls $\mu^*/H$. We use the difference $D$. For any integer $b\ge4$ with $D\le b^2$ we prove
+\[
+\boxed{\quad \frac{\mu^*}{H}\le\frac{\nu}{H}\le\frac{b+8}{4}.\quad}
+\]
+The proof of the upper bound needs only positive degrees. The main point is the leading coefficient. For every integer $m\ge4$ there is a connected simple graph with $D=m^2$ and $\mu^*/H\ge m/4$. No smaller coefficient of $\sqrt D$ is possible, even with an arbitrary additive constant.
+
+\textbf{At every spread.} Let $F(B)$ be the supremum of $\mu^*/H$ over all such graphs with $D=B$, for an integer $B\ge2$. We obtain
+\[
+\frac{\lfloor\sqrt{B+1}\rfloor}{4}
+\le F(B)\le \frac{\max(4,\lceil\sqrt B\rceil)+8}{4}.
+\]
+Consequently $F(B)/\sqrt B$ tends to $1/4$. The same conclusion holds with $D\le B$ or with $\nu$ in place of $\mu^*$. The exact function at finite $B$ and the optimal additive correction remain open here.
+
+\clearpage
+\section*{From edge weights to a matching}
+
+Fix a matching $M$. Put $r=b+8$. We will assign a nonnegative amount $f(x)$ to each endpoint of degree $x$ on every edge outside $M$. This is possible whenever
+\[
+ f(x)+f(y)\le\frac{2}{x+y}.
+\]
+A matched vertex of degree $x$ then receives $g(x)=(x-1)f(x)$, since exactly one of its edges belongs to $M$. Keep the original weight on that edge and ignore payments to unmatched vertices. No payment is counted twice, even when an outside edge joins two matched vertices. Hence
+\[
+ H\ge\sum_{\{v,w\}\in M}\left(\frac{2}{d_v+d_w}+g(d_v)+g(d_w)\right).
+\]
+It suffices that each summand be at least $4/r$.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\foreach \x/\z/\n in {0/-1/x,4/1/y}{
+ \foreach \y in {-1.35,1.35}{
+ \draw[ink!40] (\x,0)--(\x+2*\z,\y);
+ \fill[ink!60] (\x+2*\z,\y) circle (.09);
+ \draw[->,ocean,very thick] (\x+1.42*\z,.958*\y/1.35)--(\x+.55*\z,.371*\y/1.35);}
+ \fill[ocean] (\x,0) circle (.145);
+ \node[text=ocean,above] at (\x,0.26) {$\n$};
+ \node[text=ocean] at (\x+1.2*\z,1.28) {$f(\n)$};}
+\draw[warm,very thick] (.15,0)--(3.85,0);
+\node[text=warm,above] at (2,.15) {$2/(x+y)$};
+\end{tikzpicture}
+
+{\small Each matched pair keeps its weight and receives payments along its other edges.}
+\end{center}
+
+\textbf{Large minimum degree.} Suppose $\delta\ge4b$. Set $U=\delta+b^2\ge\Delta$ and $f(x)=1/(2U)$. Each edge has weight at least $1/U$, so a matched pair receives at least $(x+y)/(2U)\ge\delta/U$. This is at least $4/r$, since $(b+8)\delta-4U=(b+4)\delta-4b^2\ge0$.
+
+\textbf{Otherwise.} Put $u=b+2\ge6$, so $r=u+6$ and $\Delta\le\delta+b^2\le u^2$. Set $L=ur$ and
+\[
+ f(x)=\frac{2(L-x)}{L^2},\qquad
+ \frac{2}{x+y}-f(x)-f(y)=\frac{2(L-x-y)^2}{(x+y)L^2}\ge0.
+\]
+The payment is nonnegative because $x\le u^2<L$. It remains to verify the bound for a matched pair.
+
+\clearpage
+\section*{Why the choice works}
+
+\textbf{An endpoint of large degree.} Suppose $2r\le x\le u^2$. The identity
+\[
+ (x-1)(L-x)-2ru^2=(x-2r)(u^2-x)+(4u-11)x-L
+\]
+has nonnegative right side. Indeed $4u-11\ge u$ and $x\ge r$, giving $(4u-11)x\ge L$. It follows that
+\[
+ g(x)=\frac{2(x-1)(L-x)}{L^2}\ge\frac{4ru^2}{L^2}=\frac4r.
+\]
+One endpoint suffices in this case.
+
+\textbf{Two smaller degrees.} For $1\le x\le2r$,
+\[
+ \frac{L-x}{L^2}\ge\frac{u-2}{u^2r}\ge\frac{1}{r(r-3)}.
+\]
+The last inequality follows from $(u-2)(u+3)-u^2=u-6\ge0$. Thus $g(x)\ge2(x-1)/(r(r-3))$. When both $x,y\le2r$, put $t=x+y$. The excess above the claimed contribution is at least
+\[
+ \frac2t+\frac{2(t-2)}{r(r-3)}-\frac4r
+ =\frac{2((t-r+2)^2+r-4)}{tr(r-3)}\ge0 .
+\]
+This completes the upper bound for every matching.
+
+\textbf{Where the scale comes from.} At the smaller degrees this argument balances the matched edge's weight $2/t$ against roughly $2t/r^2$ from the other incident edges. Those two terms meet near $t=r$. The construction on the next page realizes that balance, with one endpoint of degree one and the other of degree about $\sqrt\Delta$.
+
+\clearpage
+\section*{Graphs forcing a large ratio}
+
+Take integers $m\ge1$ and $q\ge\max(m+1,m^2)$. Start with the complete bipartite graph with parts $X,Y$ of sizes $q,m$. Attach a distinct private leaf to every vertex of $X$. This is a connected simple graph. The degrees on $X$, on $Y$ and on the leaves are $m+1,q,1$ respectively. Its spread is $q-1$.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\foreach \y in {0,1,2,3}{
+ \foreach \j in {1,2}{\draw[ink!42] (0,\y)--(4,\j);}
+ \draw[warm,line width=1.65pt] (-3,\y)--(0,\y);
+ \fill[warm] (-3,\y) circle (.115);
+ \fill[ocean] (0,\y) circle (.125);}
+\foreach \j in {1,2}{\fill[ink] (4,\j) circle (.145);}
+\node[below,text=warm] at (-3,-.23) {Private leaves};
+\node[below,text=ocean] at (0,-.23) {$X$};
+\node[below] at (4,-.23) {$Y$};
+\end{tikzpicture}
+
+{\small For $q=4$ and $m=2$ the four orange edges form a maximal matching.}
+\end{center}
+
+Every maximal matching must cover all of $X$. If a vertex in $X$ were uncovered, so would its private leaf, and that edge could be added. Each edge covers exactly one vertex of $X$. Thus every maximal matching has size $q$. The private edges give one such matching, and $\mu^*=\nu=q$.
+
+There are $q$ pendant edges and $qm$ edges between the parts. Consequently
+\[
+ \frac Hq=\frac{2}{m+2}+\frac{2m}{q+m+1}\le\frac2m+\frac2m=\frac4m .
+\]
+For a given spread $B\ge2$, take $q=B+1$ and $m=\lfloor\sqrt q\rfloor$. The size conditions hold, proving the lower bound at every spread.
+
+For $q=m^2+1$ the spread is exactly $m^2$. Any proposed upper bound $(a\sqrt D+c)/d$ with $d>0$ and $4a<d$ fails when $m(d-4a)>4c$. This proves sharpness of the coefficient for real constants, and gives counterexamples of arbitrarily large spread. Lean checks this statement for integer $a,c,d$, allowing every rational slope and offset. The real conclusion also follows by increasing both constants to rationals while keeping the slope below $1/4$.
+
+\clearpage
+\section*{Formal statement and scope}
+
+\textbf{Graph model.} Each edge is stored once, in either orientation. Simplicity excludes loops, repeated pairs and reversed duplicates. A matching is a decomposition of the list up to permutation into chosen and remaining edges. The chosen endpoint list has no repeats. Maximality requires each remaining edge to meet a chosen vertex. Saturation specifies an attained minimum. On a finite graph, a greedy extension gives a maximal matching, so the minimum exists.
+
+\textbf{Exact arithmetic.} The predicate Harmonic uses integer parameters $K>0$ and $T$ with $H=T/K$. Each edge of degrees $x,y$ receives an integer $w$ satisfying $(x+y)w=2K$. The total is $T=\sum w$. A product of denominators works. Lean proves existence under positive degrees and independence of the ratio. Clearing denominators in the upper bound gives $4K|M|\le(b+8)T$.
+
+\textbf{Theorems.} In namespace Spread, upper and \texttt{saturation\_upper} prove the universal bounds. Theorems \texttt{model\_simple}, \texttt{model\_connected}, \texttt{family\_range} and \texttt{model\_saturation} verify the examples. Theorems \texttt{family\_lower} and \texttt{square\_family} give the opposing bound, and optimal rules out any smaller rational slope with any rational additive constant. The passage to a real supremum and its limit is the elementary squeeze on page one, outside the formalization.
+
+\textbf{Prior work.} \href{https://arxiv.org/abs/2606.15761v3}{Gupta} discusses the counterexamples to an absolute constant, proves sharp results for trees and poses the disparity question. \href{https://arxiv.org/abs/2611.37533}{Zabrzeski} resolves the separate subquartic conjecture with a sharper bound in that regime. We have not identified a prior matching asymptotic for degree spread. The search cannot establish priority.
+
+\textbf{Verification.} Stock Lean 4.24.0, Init only, 65 theorem declarations audited. The independent exact checks cover all 27475 connected labelled simple graphs on two through six vertices and 20 explicit examples from the family. Enumeration alone would miss the asymptotic obstruction.
+
+OpenAI Codex developed the argument, formalization, checks and exposition for @Fierthraix. MIT. No human peer review or claim of priority.
+\end{document}

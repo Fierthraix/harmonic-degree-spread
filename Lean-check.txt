@@ -1,0 +1,150 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Stock Lean release, implicit Init only. No mathlib or other packages.
+86cc2e5bc6b397b7afd1b67e5b0b3f773471022cef18ce46d56ab439a3237851  Spread.lean
+def Spread.degree : {V : Type} → [DecidableEq V] → Spread.Edges V → V → Int :=
+fun {V} [DecidableEq V] l v => ↑(List.count v (Spread.ends l))
+def Spread.Simple : {V : Type} → Spread.Edges V → Prop :=
+fun {V} l => List.Nodup l ∧ ∀ (e : V × V), e ∈ l → e.fst ≠ e.snd ∧ ¬(e.snd, e.fst) ∈ l
+def Spread.Adj : {V : Type} → Spread.Edges V → V → V → Prop :=
+fun {V} l v w => (v, w) ∈ l ∨ (w, v) ∈ l
+def Spread.Connected : {V : Type} → Spread.Edges V → Prop :=
+fun {V} l => ∀ (v w : V), Spread.Path l v w
+def Spread.MatchingSize : {V : Type} → Spread.Edges V → Nat → Prop :=
+fun {V} l n => ∃ M R, List.Perm (M ++ R) l ∧ (Spread.ends M).Nodup ∧ List.length M = n
+def Spread.MaximalSize : {V : Type} → Spread.Edges V → Nat → Prop :=
+fun {V} l n => ∃ M R, List.Perm (M ++ R) l ∧ Spread.Maximal M R ∧ List.length M = n
+def Spread.Saturation : {V : Type} → Spread.Edges V → Nat → Prop :=
+fun {V} l n => Spread.MaximalSize l n ∧ ∀ (j : Nat), Spread.MaximalSize l j → n ≤ j
+def Spread.Harmonic : {V : Type} → [DecidableEq V] → Spread.Edges V → Int → Int → Prop :=
+fun {V} [DecidableEq V] l K H =>
+  0 < K ∧
+    ∃ w, (∀ (e : V × V), e ∈ l → (Spread.degree l e.fst + Spread.degree l e.snd) * w e = 2 * K) ∧ H = Spread.total l w
+def Spread.RangeExact : {V : Type} → [DecidableEq V] → Spread.Edges V → Int → Int → Prop :=
+fun {V} [DecidableEq V] l d U =>
+  (∀ (v : V), d ≤ Spread.degree l v ∧ Spread.degree l v ≤ U) ∧ (∃ v, Spread.degree l v = d) ∧ ∃ v, Spread.degree l v = U
+def Spread.model : (q m : Nat) → List (Spread.Vertex (Fin q) (Fin m) × Spread.Vertex (Fin q) (Fin m)) :=
+fun q m => Spread.exampleEdges (List.finRange q) (List.finRange m)
+def Spread.exampleEdges : {X Y : Type} → List X → List Y → List (Spread.Vertex X Y × Spread.Vertex X Y) :=
+fun {X Y} A B => List.flatMap (Spread.fan B) A
+def Spread.fan : {X Y : Type} → List Y → X → Spread.Edges (Spread.Vertex X Y) :=
+fun {X Y} B x =>
+  (Spread.Vertex.left x, Spread.Vertex.leaf x) :: List.map (fun y => (Spread.Vertex.left x, Spread.Vertex.hub y)) B
+Spread.outside (L x y w K : Int) (hk : 0 < K) (hx : 1 ≤ x) (hy : 1 ≤ y) (hw : (x + y) * w = 2 * K) :
+  K * (Spread.pay L x + Spread.pay L y) ≤ L * L * w
+Spread.pair (u r L x y : Int) (hu : 6 ≤ u) (hr : r = u + 6) (he : L = u * r) (hx : 1 ≤ x) (hy : 1 ≤ y) (bx : x ≤ u * u)
+  (by' : y ≤ u * u) : (x + y) * (4 * L * L) ≤ r * (2 * L * L + (x + y) * (Spread.credit L x + Spread.credit L y))
+Spread.obtain_rule (d b K : Int) (hd : 1 ≤ d) (hb : 4 ≤ b) (hk : 0 < K) : ∃ C f, Spread.Rule d (d + b * b) (b + 8) K C f
+Spread.double_count {V : Type} [DecidableEq V] (M R : Spread.Edges V) (h : (Spread.ends M).Nodup) (g : V → Int)
+  (pos : ∀ (v : V), 0 ≤ g v) :
+  (Spread.total (Spread.ends M) fun v => (Spread.deg M R v - 1) * g v) ≤ Spread.total (Spread.ends R) g
+Spread.degree_spread {V : Type} [DecidableEq V] {d K : Int} (M R : Spread.Edges V) (h : (Spread.ends M).Nodup)
+  (w : V × V → Int) (hk : 0 < K) (hw : Spread.Weight M R K w) (hd : 1 ≤ d) (b : Int) (hb : 4 ≤ b)
+  (bound : ∀ (v : V), d ≤ Spread.deg M R v ∧ Spread.deg M R v ≤ d + b * b) :
+  4 * K * ↑(List.length M) ≤ (b + 8) * (Spread.total M w + Spread.total R w)
+Spread.exact_size {X Y : Type} (A : List X) (B : List Y) (M R : Spread.Edges (Spread.Vertex X Y)) (ha : A.Nodup)
+  (perm : List.Perm (M ++ R) (Spread.exampleEdges A B)) (h : (Spread.ends M).Nodup)
+  (maximal : ∀ (e : Spread.Vertex X Y × Spread.Vertex X Y), e ∈ R → e.fst ∈ Spread.ends M ∨ e.snd ∈ Spread.ends M) :
+  List.length M = A.length
+Spread.model_simple (q m : Nat) : Spread.Simple (Spread.model q m)
+Spread.model_connected (q m : Nat) (hq : 0 < q) (hm : 0 < m) : Spread.Connected (Spread.model q m)
+Spread.model_range (q m : Nat) (hm : 1 ≤ m) (hq : m + 1 ≤ q) (M R : Spread.Edges (Spread.Family q m))
+  (perm : List.Perm (M ++ R) (Spread.model q m)) :
+  (∀ (v : Spread.Family q m), 1 ≤ Spread.deg M R v ∧ Spread.deg M R v ≤ ↑q) ∧
+    (∃ v, Spread.deg M R v = 1) ∧ ∃ v, Spread.deg M R v = ↑q
+Spread.harmonic_exists {V : Type} [DecidableEq V] (l : Spread.Edges V) (hd : ∀ (v : V), 1 ≤ Spread.degree l v) :
+  ∃ K H, Spread.Harmonic l K H
+Spread.unique_ratio {V : Type} [DecidableEq V] {l : Spread.Edges V} (h : ∀ (v : V), 1 ≤ Spread.degree l v)
+  {K H J T : Int} (a : Spread.Harmonic l K H) (b : Spread.Harmonic l J T) : J * H = K * T
+Spread.upper {V : Type} [DecidableEq V] {l : Spread.Edges V} {n : Nat} (hn : Spread.MatchingSize l n) {K H : Int}
+  (hh : Spread.Harmonic l K H) {d U : Int} (hr : Spread.RangeExact l d U) (hd : 1 ≤ d) (b : Int) (hb : 4 ≤ b)
+  (hs : U - d ≤ b * b) : 4 * K * ↑n ≤ (b + 8) * H
+Spread.saturation_upper {V : Type} [DecidableEq V] {l : Spread.Edges V} {n : Nat} (hn : Spread.Saturation l n)
+  {K H : Int} (hh : Spread.Harmonic l K H) {d U : Int} (hr : Spread.RangeExact l d U) (hd : 1 ≤ d) (b : Int)
+  (hb : 4 ≤ b) (hs : U - d ≤ b * b) : 4 * K * ↑n ≤ (b + 8) * H
+Spread.model_saturation (q m : Nat) : Spread.Saturation (Spread.model q m) q
+Spread.family_lower (q m : Nat) (hm : 1 ≤ m) (hq : m + 1 ≤ q) (hs : ↑m * ↑m ≤ ↑q) {K H : Int}
+  (hh : Spread.Harmonic (Spread.model q m) K H) : ↑m * H ≤ 4 * K * ↑q
+Spread.square_family (m : Nat) (hm : 4 ≤ m) :
+  have q := m * m + 1;
+  have l := Spread.model q m;
+  Spread.Simple l ∧
+    Spread.Connected l ∧
+      Spread.RangeExact l 1 (↑m * ↑m + 1) ∧
+        Spread.Saturation l q ∧
+          (∃ K H, Spread.Harmonic l K H) ∧
+            ∀ (K H : Int), Spread.Harmonic l K H → ↑m * H ≤ 4 * K * ↑q ∧ 4 * K * ↑q ≤ (↑m + 8) * H
+Spread.optimal (a c d : Int) (hd : 0 < d) (ha : 4 * a < d) (N : Nat) :
+  ∃ m,
+    N ≤ m ∧
+      have q := m * m + 1;
+      have l := Spread.model q m;
+      Spread.Simple l ∧
+        Spread.Connected l ∧
+          Spread.RangeExact l 1 (↑m * ↑m + 1) ∧
+            Spread.Saturation l q ∧ ∃ K H, Spread.Harmonic l K H ∧ 0 < H ∧ (a * ↑m + c) * H < d * K * ↑q
+'Spread.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.obtain_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.total_cons' depends on axioms: [propext]
+'Spread.count_one' depends on axioms: [propext, Quot.sound]
+'Spread.add_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.pay_at_most' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.sum_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.sum_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.double_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.matching_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.degree_spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.ends_append' depends on axioms: [propext]
+'Spread.ends_perm' depends on axioms: [propext, Quot.sound]
+'Spread.total_perm' depends on axioms: [propext, Quot.sound]
+'Spread.total_append' depends on axioms: [propext, Quot.sound]
+'Spread.member_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.member_example' depends on axioms: [propext, Quot.sound]
+'Spread.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.length_le' depends on axioms: [propext, Quot.sound]
+'Spread.inj_list' depends on axioms: [propext, Quot.sound]
+'Spread.first_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.exact_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.spoke_counts' depends on axioms: [propext]
+'Spread.family_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.family_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.edge_bound' depends on axioms: [propext, Quot.sound]
+'Spread.sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.fan_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.clear_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.weight_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.pendant_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.pendant_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.pendant_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.pendant_perm' depends on axioms: [propext]
+'Spread.distinct_range' depends on axioms: [propext, Quot.sound]
+'Spread.in_range' depends on axioms: [propext]
+'Spread.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.model_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.extremal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.reverse' does not depend on any axioms
+'Spread.fan_distinct' depends on axioms: [propext, Quot.sound]
+'Spread.distinct_example' depends on axioms: [propext, Quot.sound]
+'Spread.model_simple' depends on axioms: [propext, Quot.sound]
+'Spread.model_connected' depends on axioms: [propext, Quot.sound]
+'Spread.matching_size' does not depend on any axioms
+'Spread.model_saturation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.degree_perm' depends on axioms: [propext, Quot.sound]
+'Spread.harmonic_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.decompose' depends on axioms: [propext, Quot.sound]
+'Spread.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.saturation_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.family_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.family_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.square_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spread.unique_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+Clean build passed. All 65 axiom reports checked.

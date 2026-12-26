@@ -1,0 +1,6 @@
+name = "Spread"
+version = "1.0.0"
+defaultTargets = ["Spread"]
+
+[[lean_lib]]
+name = "Spread"
